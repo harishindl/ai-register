@@ -6,6 +6,9 @@
 <title>AI Inventory and AI Literacy Register for the EU AI Act (Article 4) – Free Tool | AI Register</title>
 <meta name="description" content="Free AI inventory template and Article 4 AI literacy record: list every AI system, its EU AI Act risk tier and owner, document training measures and print an audit report. Runs in your browser.">
 <link rel="canonical" href="https://harishindl.github.io/ai-register/">
+<link rel="alternate" hreflang="en" href="https://harishindl.github.io/ai-register/">
+<link rel="alternate" hreflang="de" href="https://harishindl.github.io/ai-register/de/">
+<link rel="alternate" hreflang="x-default" href="https://harishindl.github.io/ai-register/">
 <meta name="author" content="Harish Thotli">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#c2410c">
@@ -171,7 +174,7 @@ header.top{padding:18px 0 0}
   <div class="titlerow">
     <div>
       <h1>AI Register</h1>
-      <p class="lede">Keep one list of every AI system your organisation builds or uses, its risk tier under the EU AI Act, who owns it, and what you have done to support the AI literacy of the people working with it.</p>
+      <p class="lede">Keep one list of every AI system your organisation builds or uses, its risk tier under the EU AI Act, who owns it, and what you have done to support the AI literacy of the people working with it. <a href="de/" hreflang="de" style="color:#fff">Deutsche Version</a></p>
     </div>
     <div class="org"><input id="org" aria-label="Organisation name" placeholder="Organisation name"></div>
   </div>
@@ -179,6 +182,7 @@ header.top{padding:18px 0 0}
 <div class="wrap">
 <header class="top">
   <div class="toolbar">
+    <button id="exp-xlsx" class="primary">Export Excel</button>
     <button id="exp-json">Export JSON</button>
     <label class="btn" for="imp">Import JSON</label><input type="file" id="imp" accept=".json,application/json" hidden>
     <button id="exp-csv">Export systems CSV</button>
@@ -199,6 +203,47 @@ header.top{padding:18px 0 0}
 <div class="toast" id="toast"></div>
 <script>
 "use strict";
+/* Minimal dependency-free XLSX writer (stored zip, inline strings). MIT. */
+function xlsxBlob(sheets){
+  const enc=new TextEncoder();
+  const x=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"");
+  const col=n=>{let s="";n++;while(n){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26);}return s;};
+  const files=[];
+  const add=(name,str)=>files.push([name,enc.encode(str)]);
+  add("[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`);
+  add("_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
+  add("xl/workbook.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${x(s.name.slice(0,31).replace(/[\\\/?*\[\]:]/g," "))}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets></workbook>`);
+  add("xl/_rels/workbook.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
+  add("xl/styles.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF17171B"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`);
+  sheets.forEach((s,i)=>{
+    const rows=s.rows, w=s.widths||[];
+    const ncol=Math.max(...rows.map(r=>r.length));
+    let xml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>`;
+    for(let c=0;c<ncol;c++)xml+=`<col min="${c+1}" max="${c+1}" width="${w[c]||18}" customWidth="1"/>`;
+    xml+=`</cols><sheetData>`;
+    rows.forEach((r,ri)=>{xml+=`<row r="${ri+1}">`;r.forEach((v,ci)=>{const ref=col(ci)+(ri+1),st=ri===0?1:2;
+      if(typeof v==="number"&&isFinite(v))xml+=`<c r="${ref}" s="${st}"><v>${v}</v></c>`;
+      else xml+=`<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`;});xml+=`</row>`;});
+    xml+=`</sheetData>${rows.length>1?`<autoFilter ref="A1:${col(ncol-1)}${rows.length}"/>`:""}</worksheet>`;
+    add(`xl/worksheets/sheet${i+1}.xml`,xml);
+  });
+  // stored zip
+  const T=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0;}
+  const crc=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};
+  const parts=[],central=[];let off=0;
+  const u16=n=>[n&255,(n>>8)&255],u32=n=>[n&255,(n>>8)&255,(n>>16)&255,(n>>>24)&255];
+  for(const [name,data] of files){
+    const nb=enc.encode(name),c=crc(data);
+    const head=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(data.length),...u32(data.length),...u16(nb.length),...u16(0)]);
+    parts.push(head,nb,data);
+    central.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(data.length),...u32(data.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);
+    off+=head.length+nb.length+data.length;
+  }
+  const cdSize=central.reduce((a,b)=>a+b.length,0);
+  const end=new Uint8Array([0x50,0x4b,5,6,...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cdSize),...u32(off),...u16(0)]);
+  return new Blob([...parts,...central,end],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const KEY="ai-register-v1";
@@ -337,6 +382,16 @@ $("#org").oninput=e=>{D.org=e.target.value;save();};
 function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 const slug=()=>((D.org||"ai")+"-register").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 $("#exp-json").onclick=()=>download(slug()+".json",JSON.stringify(D,null,2),"application/json");
+
+$("#exp-xlsx").onclick=()=>{
+  const due=r=>{const m=monthsAgo(r.last);return m>12?(r.last?"Overdue":"No training"):m>10?"Due soon":"Current";};
+  const sys=[DEF.systems.cols.map(c=>c[1])].concat(D.systems.map(s=>DEF.systems.cols.map(c=>c[0]==="tier"?(TIER[s.tier]||TIER.na)[1]:s[c[0]]||"")));
+  const ppl=[["Group or person","Role group","Department","AI systems used","Last training","Topics covered","Status"]].concat(D.people.map(r=>[r.name,r.group,r.dept,r.systems,r.last,r.topics,due(r)]));
+  const mea=[["Date","Measure","Audience","Evidence / where stored"]].concat(D.measures.map(m=>[m.date,m.measure,m.audience,m.evidence]));
+  const open=[["Open point","Affected"]].concat(issues().filter(i=>i[2].length).map(i=>[i[0],i[2].join(", ")]));
+  const a=document.createElement("a");a.href=URL.createObjectURL(xlsxBlob([{name:"AI systems",rows:sys,widths:[28,22,40,18,18,12,26,12,12,14]},{name:"People & training",rows:ppl,widths:[28,18,18,36,14,36,14]},{name:"Literacy measures",rows:mea,widths:[12,50,20,36]},{name:"Open points",rows:open,widths:[40,60]}]));
+  a.download=slug()+".xlsx";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
 $("#exp-csv").onclick=()=>{const q=s=>'"'+String(s??"").replace(/"/g,'""')+'"';const cols=DEF.systems.cols;
   const lines=[cols.map(c=>q(c[1])).join(",")].concat(D.systems.map(s=>cols.map(c=>q(c[0]==="tier"?(TIER[s.tier]||TIER.na)[1]:s[c[0]])).join(",")));
   download(slug()+"-systems.csv","﻿"+lines.join("\r\n"),"text/csv");};

@@ -1,6 +1,6 @@
 # AI Register
 
-**Live tool: https://harishindl.github.io/ai-register/**
+**Live tool: https://harishindl.github.io/ai-register/** · **Deutsch: https://harishindl.github.io/ai-register/de/**
 
 A register of the AI systems an organisation builds or uses, and a record of what it does to support AI literacy, as Article 4 of the EU AI Act requires.
 
@@ -13,7 +13,8 @@ Most organisations now have AI in many places: an office assistant, a chatbot on
 - **Literacy measures**: policies, e-learnings, workshops, help channels, with a pointer to the evidence.
 - **Overview** with a tier breakdown and a to-do list: systems not assessed, without an owner or overdue for review, high-risk systems without trained oversight, groups without recent training.
 - **Report**: a printable record for audits, works council meetings or management reviews.
-- Export to JSON and CSV. Example data included.
+- **Excel export** (.xlsx with one sheet each for systems, people, measures and open points), plus JSON and CSV. Example data included.
+- Full **German version** (KI-Register und Nachweis der KI-Kompetenz).
 
 ## The law behind it
 

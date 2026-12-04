@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Register — inventory and AI literacy records for the EU AI Act</title>
+<meta name="description" content="Free browser-only register of the AI systems your organisation uses, their risk tier under the EU AI Act, and the AI literacy measures you have taken under Article 4. Export to CSV, JSON or a printable audit report.">
+<meta property="og:title" content="AI Register — your AI inventory and Article 4 literacy record">
+<meta property="og:description" content="List every AI tool in use, its EU AI Act risk tier and owner, and document AI literacy training. Free, open source, runs in your browser.">
+<style>
+:root{
+  --paper:#f6f5f0; --card:#fff; --ink:#17171b; --muted:#5e5e68; --faint:#8a8a93;
+  --rule:#dad7cd; --rule-strong:#bdb9ad; --hover:#efede6;
+  --accent:#8c3a1a; --accent-soft:#f3e5dc;
+  --t-prohib:#7a1010; --t-high:#a3261f; --t-trans:#8a6d1c; --t-min:#1d6b3a; --t-na:#8a8a93;
+  --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Charter,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#141416; --card:#1c1c20; --ink:#ececec; --muted:#a9a9b2; --faint:#7d7d86;
+  --rule:#2f2f35; --rule-strong:#45454d; --hover:#25252a;
+  --accent:#e39a72; --accent-soft:#3a251b;
+  --t-prohib:#ff8f8f; --t-high:#ef8a85; --t-trans:#e0c36f; --t-min:#7cc896; --t-na:#7d7d86;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14.5px/1.5 var(--sans)}
+a{color:var(--accent)}
+.wrap{max-width:1320px;margin:0 auto;padding:0 28px}
+header.top{padding:34px 0 0}
+.kicker{font:600 11.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.titlerow{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+h1{font:600 44px/1 var(--serif);letter-spacing:-.015em;margin:10px 0 8px}
+.lede{color:var(--muted);margin:0;max-width:66ch;font-size:16px}
+.org input{font:600 14px var(--sans);border:1px solid var(--rule);background:var(--card);color:var(--ink);padding:8px 10px;border-radius:5px;min-width:240px}
+button,.btn{font:600 13px/1 var(--sans);padding:9px 12px;border-radius:5px;border:1px solid var(--rule-strong);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
+button:hover,.btn:hover{border-color:var(--ink)}
+button.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button.ghost{border-color:transparent;background:transparent;color:var(--muted);padding:6px 8px}
+button.ghost:hover{color:var(--t-high)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+nav.tabs{display:flex;gap:2px;margin-top:22px;border-bottom:1px solid var(--rule);overflow-x:auto}
+nav.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:12px 14px;color:var(--muted)}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+nav.tabs .n{font:12px var(--mono);color:var(--faint);margin-left:6px}
+main{padding:26px 0 60px}
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:28px}
+@media (max-width:980px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:20px 22px}
+.k{font:600 11px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.big{font:600 40px/1.05 var(--serif);margin:10px 0 2px}
+.s{color:var(--muted);font-size:13.5px}
+h2{font:600 22px/1.2 var(--serif);margin:0 0 4px}
+h2.sec{margin:34px 0 6px}
+.sub{color:var(--muted);margin:0 0 14px}
+.tiers{margin-top:16px;display:grid;gap:10px}
+.tier{display:grid;grid-template-columns:200px 1fr 40px;gap:12px;align-items:center;font-size:13.5px}
+.tier .track{height:10px;background:var(--hover);border-radius:2px;overflow:hidden}
+.tier .track i{display:block;height:100%}
+.tier .n{font:600 13px var(--mono);text-align:right}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--rule);margin-top:18px}
+.kpis>div{padding:16px 0 0}
+.todo{list-style:none;margin:0;padding:0}
+.todo li{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--rule)}
+.todo li:first-child{border-top:0}
+.todo .c{font:600 13px var(--mono);min-width:28px;text-align:center;padding:2px 6px;border-radius:3px;background:var(--accent-soft);color:var(--accent);align-self:start}
+.todo .c.zero{background:var(--hover);color:var(--faint)}
+.todo b{display:block;font-size:14px}
+.todo span{color:var(--muted);font-size:13px}
+.todo .ids{margin-top:4px;font:12px var(--mono);color:var(--ink)}
+.tbl{overflow-x:auto;border:1px solid var(--rule);border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;width:100%}
+th{font:600 11px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);text-align:left;padding:10px 10px;border-bottom:1px solid var(--rule-strong);white-space:nowrap}
+td{border-bottom:1px solid var(--rule);padding:0;vertical-align:top}
+tr:hover td{background:color-mix(in srgb,var(--hover) 50%,transparent)}
+td input,td select,td textarea{width:100%;border:0;background:transparent;color:var(--ink);font:inherit;padding:10px;outline:none;resize:vertical}
+td textarea{min-height:40px;line-height:1.4;display:block}
+td input:focus,td select:focus,td textarea:focus{background:var(--accent-soft)}
+td select{min-width:118px;padding-right:4px}
+td input[type=date]{font:13px var(--mono);min-width:140px}
+td.act{width:36px;text-align:center;vertical-align:middle}
+td.calc{padding:10px;font:600 12px var(--mono);white-space:nowrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+select.tier-sel{font-weight:600}
+.rowadd{display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap}
+.help{color:var(--faint);font-size:12.5px;margin-left:auto}
+details.guide{margin:0 0 16px;background:var(--card);border:1px solid var(--rule);border-radius:8px}
+details.guide summary{cursor:pointer;padding:12px 16px;font-weight:600}
+.guide dl{margin:0;padding:0 16px 14px;display:grid;grid-template-columns:200px 1fr;gap:8px 16px;font-size:13.5px}
+.guide dt{font-weight:600}
+.guide dd{margin:0;color:var(--muted)}
+@media (max-width:700px){.guide dl{grid-template-columns:1fr}}
+/* report */
+.report{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:40px 48px;max-width:960px}
+.report h1{font-size:32px;margin:6px 0 4px}
+.report h3{font:600 17px var(--serif);margin:28px 0 8px;border-bottom:1px solid var(--rule);padding-bottom:6px}
+.report table{font-size:13px}
+.report td{padding:7px 8px}
+.report th{padding:7px 8px}
+.report .meta{font:12.5px var(--mono);color:var(--muted)}
+.report p{font-size:13.5px}
+footer{border-top:1px solid var(--rule);padding:26px 0 46px;color:var(--muted);font-size:13px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:6px;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1;pointer-events:auto}
+@media print{
+  header.top,footer,.toolbar,nav.tabs{display:none!important}
+  body{background:#fff;color:#000}
+  .report{border:0;padding:0;max-width:none}
+  main{padding:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="kicker">EU AI Act · Article 4 · AI inventory</div>
+  <div class="titlerow">
+    <div>
+      <h1>AI Register</h1>
+      <p class="lede">Keep one list of every AI system your organisation builds or uses, its risk tier under the EU AI Act, who owns it, and what you have done to support the AI literacy of the people working with it.</p>
+    </div>
+    <div class="org"><input id="org" aria-label="Organisation name" placeholder="Organisation name"></div>
+  </div>
+  <div class="toolbar">
+    <button id="exp-json">Export JSON</button>
+    <label class="btn" for="imp">Import JSON</label><input type="file" id="imp" accept=".json,application/json" hidden>
+    <button id="exp-csv">Export systems CSV</button>
+    <span style="flex:1"></span>
+    <button id="sample">Load example</button>
+    <button id="blank">Start empty</button>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+<main id="view"></main>
+<footer>
+  <p>Data is kept in this browser's local storage only. Export JSON as a backup and to share with colleagues. Since 2 February 2025, providers and deployers of AI systems must take measures to support the AI literacy of their staff (Art. 4, as amended by Regulation (EU) 2026/1744). National market surveillance authorities can enforce it from 2 August 2026. The amended text does not require a guaranteed level of literacy for each individual, so this register records measures, not test scores.</p>
+  <p>Built by <a href="https://www.linkedin.com/in/harishthotli">Harish Thotli</a> · <a href="https://github.com/harishindl/ai-register">Source on GitHub</a> · MIT licence · Not legal advice. For AI in medical devices, see the <a href="https://harishindl.github.io/medtech-ai-act-navigator/">MedTech AI Act Navigator</a>.</p>
+</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const KEY="ai-register-v1";
+const today=()=>new Date().toISOString().slice(0,10);
+const monthsAgo=d=>d?(Date.now()-new Date(d))/2629800000:Infinity;
+
+const TIERS=[
+ ["na","Not yet assessed","--t-na"],
+ ["min","Minimal risk","--t-min"],
+ ["trans","Transparency (Art. 50)","--t-trans"],
+ ["high3","High-risk · Annex III","--t-high"],
+ ["high1","High-risk · Annex I product","--t-high"],
+ ["prohib","Prohibited (Art. 5)","--t-prohib"]];
+const TIER=Object.fromEntries(TIERS.map(t=>[t[0],t]));
+const GROUPS=["All staff","Regular users","Power users","Developers / data","Management","Human oversight"];
+
+const SAMPLE={org:"Example GmbH",
+ systems:[
+  {name:"Microsoft 365 Copilot",vendor:"Microsoft",purpose:"Drafting, summarising and searching internal documents",dept:"Company-wide",owner:"IT – J. Weber",role:"Deployer",tier:"min",pd:"Yes",status:"In use",review:"2026-09-15"},
+  {name:"Customer service chatbot",vendor:"In-house on Azure OpenAI",purpose:"Answers product questions on the website",dept:"Customer Service",owner:"M. Schulz",role:"Provider",tier:"trans",pd:"Yes",status:"In use",review:"2026-03-02"},
+  {name:"CV screening add-on",vendor:"HR suite vendor",purpose:"Ranks applicants for open positions",dept:"HR",owner:"",role:"Deployer",tier:"high3",pd:"Yes",status:"Pilot",review:""},
+  {name:"Visual inspection model",vendor:"In-house",purpose:"Detects surface defects on the production line",dept:"Production",owner:"T. Becker",role:"Provider",tier:"min",pd:"No",status:"In use",review:"2025-07-10"},
+  {name:"Meeting transcription",vendor:"SaaS vendor",purpose:"Transcribes and summarises Teams meetings",dept:"Sales",owner:"",role:"Deployer",tier:"na",pd:"Yes",status:"In use",review:""}],
+ people:[
+  {name:"All employees (312)",group:"All staff",dept:"Company-wide",systems:"Microsoft 365 Copilot",last:"2026-04-20",topics:"Basics, risks, internal AI policy"},
+  {name:"Customer service team (14)",group:"Regular users",dept:"Customer Service",systems:"Customer service chatbot",last:"2026-05-12",topics:"Chatbot limits, escalation, disclosure"},
+  {name:"HR recruiters (6)",group:"Human oversight",dept:"HR",systems:"CV screening add-on",last:"",topics:""},
+  {name:"Data team (5)",group:"Developers / data",dept:"IT",systems:"Visual inspection model, Customer service chatbot",last:"2025-06-03",topics:"Model validation, bias, data governance"},
+  {name:"Executive board (4)",group:"Management",dept:"Board",systems:"",last:"2026-02-11",topics:"AI Act obligations, accountability"}],
+ measures:[
+  {date:"2025-01-28",measure:"Internal AI use policy published on the intranet",audience:"All staff",evidence:"Intranet › Policies › AI"},
+  {date:"2026-04-20",measure:"45-minute e-learning “Working with generative AI” (mandatory)",audience:"All staff",evidence:"LMS completion report, 94 %"},
+  {date:"2026-05-12",measure:"Role workshop for chatbot operators",audience:"Customer service",evidence:"Attendance list"},
+  {date:"2026-10-01",measure:"AI questions channel and monthly office hours",audience:"All staff",evidence:"Teams channel #ai-help"}]};
+const BLANK={org:"",systems:[],people:[],measures:[]};
+let D; try{D=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+if(!D||!Array.isArray(D.systems))D=structuredClone(SAMPLE);
+let TAB="overview";
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}
+
+function issues(){
+  const S=D.systems.filter(s=>s.status!=="Retired");
+  const allSys=new Set(D.people.flatMap(p=>String(p.systems||"").split(",").map(x=>x.trim()).filter(Boolean)));
+  return [
+   ["Not yet assessed","Assign an AI Act risk tier.",S.filter(s=>s.tier==="na").map(s=>s.name)],
+   ["No owner","Every system needs an accountable owner.",S.filter(s=>!String(s.owner||"").trim()).map(s=>s.name)],
+   ["Review overdue","Last review more than 12 months ago, or never.",S.filter(s=>monthsAgo(s.review)>12).map(s=>s.name)],
+   ["High-risk without trained oversight","High-risk systems need people with the competence and authority to oversee them (Art. 26(2)).",S.filter(s=>s.tier.startsWith("high")&&!D.people.some(p=>p.group==="Human oversight"&&String(p.systems).includes(s.name)&&monthsAgo(p.last)<=12)).map(s=>s.name)],
+   ["Groups without recent training","No AI literacy measure recorded in the last 12 months.",D.people.filter(p=>monthsAgo(p.last)>12).map(p=>p.name)],
+   ["Systems no group is trained for","No people group lists this system.",S.filter(s=>!allSys.has(s.name)&&s.dept!=="Company-wide").map(s=>s.name)],
+   ["Prohibited practice flagged","Stop use and get legal advice immediately.",S.filter(s=>s.tier==="prohib").map(s=>s.name)]
+  ];
+}
+
+const TABS=[["overview","Overview"],["systems","AI systems"],["people","People & training"],["measures","Literacy measures"],["report","Report"]];
+function renderTabs(){const n={systems:D.systems.length,people:D.people.length,measures:D.measures.length};
+  $("#tabs").innerHTML=TABS.map(([k,l])=>`<button aria-selected="${TAB===k}" data-t="${k}">${l}${n[k]!==undefined?`<span class="n">${n[k]}</span>`:""}</button>`).join("");}
+$("#tabs").onclick=e=>{const b=e.target.closest("button");if(b){TAB=b.dataset.t;render();}};
+
+function overview(){
+  const S=D.systems.filter(s=>s.status!=="Retired"), n=S.length||1;
+  const counts=TIERS.map(t=>[t,S.filter(s=>s.tier===t[0]).length]);
+  const trained=D.people.filter(p=>monthsAgo(p.last)<=12).length;
+  const pd=S.filter(s=>s.pd==="Yes").length;
+  const lastM=D.measures.map(m=>m.date).filter(Boolean).sort().pop();
+  const I=issues();
+  return `<div class="grid2">
+   <div class="card"><div class="k">AI systems in use or planned</div><div class="big">${S.length}</div><div class="s">${D.systems.length-S.length} retired · ${pd} process personal data</div>
+    <div class="tiers">${counts.slice().reverse().map(([t,c])=>`<div class="tier"><span><i class="dot" style="background:var(${t[2]})"></i>${t[1]}</span><span class="track"><i style="width:${100*c/n}%;background:var(${t[2]})"></i></span><span class="n">${c}</span></div>`).join("")}</div>
+    <div class="kpis"><div><div class="k">Groups trained, last 12 months</div><div class="big" style="font-size:30px">${trained}/${D.people.length}</div></div>
+     <div><div class="k">Last literacy measure</div><div class="big" style="font-size:30px">${lastM?new Date(lastM).toLocaleDateString("en-GB",{month:"short",year:"numeric"}):"—"}</div></div></div>
+   </div>
+   <div class="card"><h2>To do</h2><p class="sub">Gaps an auditor or works council would ask about.</p>
+    <ul class="todo">${I.map(([t,d,ids])=>`<li><span class="c ${ids.length?"":"zero"}">${ids.length}</span><div><b>${t}</b><span>${d}</span>${ids.length?`<div class="ids">${ids.map(esc).join(" · ")}</div>`:""}</div></li>`).join("")}</ul>
+   </div></div>`;
+}
+
+const DEF={
+ systems:{label:"AI system",cols:[["name","System","w"],["vendor","Vendor / built by",""],["purpose","Purpose and use","w"],["dept","Department",""],["owner","Owner",""],["role","Our role","sel:Deployer,Provider,Both"],["tier","AI Act tier","tier"],["pd","Personal data","sel:Yes,No,Unclear"],["status","Status","sel:Planned,Pilot,In use,Retired"],["review","Last review","date"]],
+   blank:{name:"",vendor:"",purpose:"",dept:"",owner:"",role:"Deployer",tier:"na",pd:"Unclear",status:"Planned",review:""}},
+ people:{label:"group or person",cols:[["name","Group or person","w"],["group","Role group","sel:"+GROUPS.join(",")],["dept","Department",""],["systems","AI systems used","w"],["last","Last training","date"],["topics","Topics covered","w"],["_due","Status","due"]],
+   blank:{name:"",group:"Regular users",dept:"",systems:"",last:"",topics:""}},
+ measures:{label:"measure",cols:[["date","Date","date"],["measure","Measure","w"],["audience","Audience",""],["evidence","Evidence / where stored","w"]],
+   blank:{date:today(),measure:"",audience:"All staff",evidence:""}}
+};
+function editor(kind){
+  const d=DEF[kind]; let h="";
+  if(kind==="systems")h+=`<details class="guide"><summary>How to pick the AI Act tier</summary><dl>
+   <dt>Prohibited (Art. 5)</dt><dd>Social scoring, manipulative techniques, emotion recognition at work or in education (except medical or safety reasons), untargeted facial-image scraping and similar practices. Stop use.</dd>
+   <dt>High-risk · Annex III</dt><dd>Recruitment and HR decisions, credit scoring, education and exam assessment, access to essential public services, critical infrastructure, biometrics. Obligations apply from 2 Dec 2027.</dd>
+   <dt>High-risk · Annex I product</dt><dd>AI that is, or is a safety component of, a product under EU product law needing third-party conformity assessment, e.g. medical devices class IIa+, machinery. Applies from 2 Aug 2028.</dd>
+   <dt>Transparency (Art. 50)</dt><dd>Chatbots and assistants that talk to people, systems generating text, images, audio or video, emotion recognition. Users must be informed, generated content marked.</dd>
+   <dt>Minimal risk</dt><dd>Everything else, e.g. spam filters, writing assistants for internal drafts, defect detection without safety function. Only AI literacy (Art. 4) applies.</dd>
+  </dl></details>`;
+  h+=`<div class="tbl"><table><thead><tr>${d.cols.map(c=>`<th>${c[1]}</th>`).join("")}<th></th></tr></thead><tbody>`;
+  D[kind].forEach((r,i)=>{
+    h+=`<tr data-i="${i}">`;
+    for(const [f,,t] of d.cols){
+      if(t==="w"){h+=`<td style="min-width:${f==="name"?180:230}px"><textarea rows="1" data-f="${f}">${esc(r[f])}</textarea></td>`;continue;}
+      if(t==="date"){h+=`<td><input type="date" data-f="${f}" value="${esc(r[f])}"></td>`;continue;}
+      if(t==="tier"){const c=TIER[r.tier]||TIER.na;h+=`<td style="min-width:240px"><select class="tier-sel" data-f="tier" style="color:var(${c[2]})">${TIERS.map(x=>`<option value="${x[0]}" ${r.tier===x[0]?"selected":""}>${x[1]}</option>`).join("")}</select></td>`;continue;}
+      if(t==="due"){const m=monthsAgo(r.last);const s=m>12?(r.last?"Overdue":"No training"):m>10?"Due soon":"Current";const col=m>12?"--t-high":m>10?"--t-trans":"--t-min";h+=`<td class="calc" style="color:var(${col})">${s}</td>`;continue;}
+      if(t&&t.startsWith("sel:")){const o=t.slice(4).split(",");h+=`<td><select data-f="${f}">${o.map(x=>`<option ${r[f]===x?"selected":""}>${x}</option>`).join("")}</select></td>`;continue;}
+      h+=`<td style="min-width:150px"><input data-f="${f}" value="${esc(r[f])}"></td>`;
+    }
+    h+=`<td class="act"><button class="ghost" data-del="${i}" aria-label="Delete row">✕</button></td></tr>`;
+  });
+  const helps={systems:"Include tools bought, built and embedded in other software. Retired systems stay for the record.",people:"Groups are fine — the AI Act does not require individual test scores. Training older than 12 months is flagged.",measures:"Policies, e-learnings, workshops, guidelines, help channels. Keep a pointer to the evidence."};
+  return h+`</tbody></table></div><div class="rowadd"><button class="primary" data-add="${kind}">Add ${d.label}</button><span class="help">${helps[kind]} Changes save automatically.</span></div>`;
+}
+function report(){
+  const S=D.systems, I=issues(), date=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+  return `<div class="toolbar" style="margin:0 0 16px"><button class="primary" onclick="print()">Print or save as PDF</button></div>
+  <article class="report"><div class="kicker">AI register and AI literacy record</div><h1>${esc(D.org||"Organisation")}</h1><div class="meta">Generated ${date} · ${S.length} AI systems · ${D.measures.length} literacy measures</div>
+  <h3>1. AI systems</h3><table><thead><tr><th>System</th><th>Purpose</th><th>Owner</th><th>Role</th><th>Tier</th><th>Pers. data</th><th>Status</th><th>Reviewed</th></tr></thead><tbody>
+  ${S.map(s=>`<tr><td><b>${esc(s.name)}</b><br><span class="s">${esc(s.vendor)}</span></td><td>${esc(s.purpose)}</td><td>${esc(s.owner)||"<i>none</i>"}</td><td>${esc(s.role)}</td><td>${esc((TIER[s.tier]||TIER.na)[1])}</td><td>${esc(s.pd)}</td><td>${esc(s.status)}</td><td style="white-space:nowrap">${esc(s.review)||"—"}</td></tr>`).join("")}</tbody></table>
+  <h3>2. AI literacy measures (Art. 4)</h3><table><thead><tr><th>Date</th><th>Measure</th><th>Audience</th><th>Evidence</th></tr></thead><tbody>
+  ${D.measures.slice().sort((a,b)=>String(a.date).localeCompare(b.date)).map(m=>`<tr><td style="white-space:nowrap">${esc(m.date)}</td><td>${esc(m.measure)}</td><td>${esc(m.audience)}</td><td>${esc(m.evidence)}</td></tr>`).join("")}</tbody></table>
+  <h3>3. Training by group</h3><table><thead><tr><th>Group</th><th>Role group</th><th>Systems</th><th>Last training</th><th>Topics</th></tr></thead><tbody>
+  ${D.people.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.group)}</td><td>${esc(p.systems)}</td><td style="white-space:nowrap">${esc(p.last)||"—"}</td><td>${esc(p.topics)}</td></tr>`).join("")}</tbody></table>
+  <h3>4. Open points</h3><table><tbody>${I.filter(x=>x[2].length).map(([t,,ids])=>`<tr><td style="width:34%"><b>${t}</b></td><td>${ids.map(esc).join(", ")}</td></tr>`).join("")||"<tr><td>None.</td></tr>"}</tbody></table>
+  <p class="s" style="margin-top:28px">Prepared with AI Register (open source). Risk tiers are internal assessments under Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 and do not constitute legal advice.</p></article>`;
+}
+function render(){renderTabs();$("#org").value=D.org||"";const v=$("#view");
+  v.innerHTML=TAB==="overview"?overview():TAB==="report"?report():editor(TAB);
+  v.querySelectorAll("textarea").forEach(autosize);}
+function autosize(t){t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px";}
+$("#view").addEventListener("input",e=>{const el=e.target,tr=el.closest("tr[data-i]");if(!tr||!el.dataset.f)return;D[TAB][+tr.dataset.i][el.dataset.f]=el.value;if(el.tagName==="TEXTAREA")autosize(el);save();});
+$("#view").addEventListener("change",e=>{const f=e.target.dataset.f;if(f==="tier"||f==="last"){const y=scrollY;render();scrollTo(0,y);}});
+$("#view").addEventListener("click",e=>{
+  const a=e.target.closest("[data-add]");if(a){const k=a.dataset.add;D[k].push(structuredClone(DEF[k].blank));save();render();[...document.querySelectorAll("tr[data-i]")].pop()?.querySelector("textarea,input")?.focus();return;}
+  const d=e.target.closest("[data-del]");if(d){const i=+d.dataset.del,k=TAB,row=D[k][i];D[k].splice(i,1);save();render();
+    undoToast("Row deleted.",()=>{D[k].splice(i,0,row);save();render();});}
+});
+$("#org").oninput=e=>{D.org=e.target.value;save();};
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+const slug=()=>((D.org||"ai")+"-register").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+$("#exp-json").onclick=()=>download(slug()+".json",JSON.stringify(D,null,2),"application/json");
+$("#exp-csv").onclick=()=>{const q=s=>'"'+String(s??"").replace(/"/g,'""')+'"';const cols=DEF.systems.cols;
+  const lines=[cols.map(c=>q(c[1])).join(",")].concat(D.systems.map(s=>cols.map(c=>q(c[0]==="tier"?(TIER[s.tier]||TIER.na)[1]:s[c[0]])).join(",")));
+  download(slug()+"-systems.csv","﻿"+lines.join("\r\n"),"text/csv");};
+$("#imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.systems))throw 0;D={...BLANK,...x};save();TAB="overview";render();toast("Imported.");}catch(err){toast("That file is not an AI Register export.");}e.target.value="";};
+$("#sample").onclick=()=>{const old=D;D=structuredClone(SAMPLE);save();TAB="overview";render();undoToast("Example loaded.",()=>{D=old;save();render();});};
+$("#blank").onclick=()=>{const old=D;D=structuredClone(BLANK);save();TAB="systems";render();undoToast("Empty register started.",()=>{D=old;save();TAB="overview";render();});};
+function toast(html,ms=2600){const e=$("#toast");e.innerHTML=html;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),ms);}
+function undoToast(msg,fn){toast(`${msg} <button id="undo" style="margin-left:10px;padding:4px 8px">Undo</button>`,5000);setTimeout(()=>{const u=$("#undo");if(u)u.onclick=()=>{fn();toast("Restored.");};},0);}
+render();
+</script>
+</body>
+</html>

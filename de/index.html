@@ -9,6 +9,9 @@
 <link rel="alternate" hreflang="en" href="https://harishindl.github.io/ai-register/">
 <link rel="alternate" hreflang="de" href="https://harishindl.github.io/ai-register/de/">
 <link rel="alternate" hreflang="x-default" href="https://harishindl.github.io/ai-register/">
+<link rel="alternate" hreflang="en" href="https://harishindl.github.io/ai-register/">
+<link rel="alternate" hreflang="de" href="https://harishindl.github.io/ai-register/de/">
+<link rel="alternate" hreflang="x-default" href="https://harishindl.github.io/ai-register/">
 <meta name="author" content="Harish Thotli">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#c2410c">
@@ -167,6 +170,21 @@ header.top{padding:18px 0 0}
 .big{color:var(--accent-solid)}
 .id:hover{background:color-mix(in srgb,var(--accent-solid) 14%,transparent);color:var(--accent-solid)}
 @media print{header.hero{display:none!important}}
+
+.helpers{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--accent-solid);border-radius:8px;padding:14px 16px;margin:0 0 16px}
+.hrow{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.hrow input{flex:1 1 260px;font:14px var(--sans);padding:9px 11px;border:1px solid var(--rule-strong);border-radius:5px;background:var(--paper);color:var(--ink)}
+.helpers .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.helpers .chips button{font:500 12.5px var(--sans);padding:6px 10px;border-radius:999px;background:var(--paper)}
+.helpers .chips button:hover{border-color:var(--accent-solid)}
+.wiz,.paste{margin-top:14px;border-top:1px solid var(--rule);padding-top:14px}
+.wizhead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:10px}
+.wiz fieldset{border:0;padding:0;margin:12px 0}
+.wiz legend{font-weight:600;margin-bottom:6px}
+.wiz label{display:block;font-size:14px;margin:4px 0;color:var(--ink)}
+.wiz .wsys select{margin-left:8px;font:inherit;padding:6px 8px;border-radius:5px;border:1px solid var(--rule-strong);background:var(--paper);color:var(--ink)}
+.wizres{margin:12px 0;padding:12px 14px;border-radius:6px;background:var(--hover);font-size:14px}
+.paste textarea{width:100%;font:13px var(--mono);padding:10px;border:1px solid var(--rule-strong);border-radius:5px;background:var(--paper);color:var(--ink);margin:8px 0}
 </style>
 </head>
 <body>
@@ -261,6 +279,44 @@ const TIERS=[
 const TIER=Object.fromEntries(TIERS.map(t=>[t[0],t]));
 const GROUPS=["Alle Beschäftigten","Regelmäßige Nutzer","Intensive Nutzer","Entwicklung / Daten","Führungskräfte","Menschliche Aufsicht"];
 
+const CATALOG=[
+ {name:"Microsoft 365 Copilot",vendor:"Microsoft",purpose:"Entwürfe, Zusammenfassungen und Suche in Dokumenten, E-Mails und Chats",tier:"min",pd:"Ja",why:"Allgemeiner Assistent für interne Arbeit: minimales Risiko, solange nicht für einen Zweck nach Anhang III eingesetzt."},
+ {name:"ChatGPT Enterprise / Team",vendor:"OpenAI",purpose:"Allgemeiner Assistent für Texte, Analysen und Programmierung",tier:"min",pd:"Ja",why:"Allgemeiner Assistent für interne Arbeit."},
+ {name:"Gemini für Google Workspace",vendor:"Google",purpose:"Entwürfe und Zusammenfassungen in Gmail, Docs und Meet",tier:"min",pd:"Ja",why:"Allgemeiner Assistent für interne Arbeit."},
+ {name:"Claude for Work",vendor:"Anthropic",purpose:"Allgemeiner Assistent für Texte, Analysen und Programmierung",tier:"min",pd:"Ja",why:"Allgemeiner Assistent für interne Arbeit."},
+ {name:"GitHub Copilot",vendor:"GitHub / Microsoft",purpose:"Code-Vervollständigung und Code-Review für Entwickler",tier:"min",pd:"Unklar",why:"Entwicklerwerkzeug, keine Entscheidungen über Personen."},
+ {name:"DeepL",vendor:"DeepL",purpose:"Übersetzung von Dokumenten und Texten",tier:"min",pd:"Ja",why:"Übersetzungswerkzeug."},
+ {name:"Grammarly",vendor:"Grammarly",purpose:"Rechtschreib-, Grammatik- und Stilvorschläge",tier:"min",pd:"Ja",why:"Schreibassistent."},
+ {name:"Teams Premium Besprechungszusammenfassung",vendor:"Microsoft",purpose:"Transkribiert und fasst Teams-Besprechungen zusammen",tier:"min",pd:"Ja",why:"Transkription und Zusammenfassung. Teilnehmende informieren; keine Emotionserkennung."},
+ {name:"Zoom AI Companion",vendor:"Zoom",purpose:"Besprechungszusammenfassungen und intelligente Aufzeichnungen",tier:"min",pd:"Ja",why:"Transkription und Zusammenfassung."},
+ {name:"Website-Chatbot",vendor:"",purpose:"Beantwortet Kundenfragen auf der Website",tier:"trans",pd:"Ja",why:"Kommuniziert direkt mit Menschen: Sie müssen erfahren, dass sie mit einer KI sprechen (Art. 50 Abs. 1)."},
+ {name:"KI-Bildgenerierung",vendor:"z. B. Midjourney, DALL·E, Adobe Firefly",purpose:"Bilder für Marketing und Präsentationen",tier:"trans",pd:"Nein",why:"Generierte Bilder; Deepfakes müssen offengelegt werden (Art. 50 Abs. 4)."},
+ {name:"KI-Texte für Veröffentlichungen",vendor:"",purpose:"Entwürfe für Texte, die die Öffentlichkeit informieren",tier:"trans",pd:"Nein",why:"Veröffentlichte KI-Texte zu Themen von öffentlichem Interesse sind offenzulegen, sofern nicht redaktionell geprüft (Art. 50 Abs. 4)."},
+ {name:"Bewerber-Screening / CV-Ranking",vendor:"Anbieter der HR-Software",purpose:"Filtert oder sortiert Bewerbungen",tier:"high3",pd:"Ja",why:"Personalauswahl ist in Anhang III Nummer 4 aufgeführt."},
+ {name:"Leistungsanalyse von Beschäftigten",vendor:"",purpose:"Überwacht oder bewertet Leistung und Verhalten von Beschäftigten",tier:"high3",pd:"Ja",why:"Entscheidungen über Beförderung, Kündigung oder Überwachung von Beschäftigten: Anhang III Nummer 4."},
+ {name:"Kreditwürdigkeitsprüfung",vendor:"",purpose:"Bewertet die Kreditwürdigkeit von Privatkunden",tier:"high3",pd:"Ja",why:"Kreditwürdigkeit natürlicher Personen: Anhang III Nummer 5 Buchst. b."},
+ {name:"Betrugserkennung",vendor:"",purpose:"Erkennt betrügerische Transaktionen",tier:"min",pd:"Ja",why:"Betrugserkennung ist von der Kreditwürdigkeitsprüfung in Anhang III ausdrücklich ausgenommen."},
+ {name:"Vorausschauende Wartung",vendor:"",purpose:"Sagt Maschinenausfälle aus Sensordaten vorher",tier:"min",pd:"Nein",why:"Keine Entscheidungen über Personen; Anhang I prüfen, falls Sicherheitsbauteil einer Maschine."},
+ {name:"Optische Qualitätsprüfung",vendor:"",purpose:"Erkennt Fehler in der Fertigung",tier:"min",pd:"Nein",why:"Qualitätskontrolle ohne Sicherheitsfunktion."},
+ {name:"Bedarfsprognose",vendor:"",purpose:"Prognostiziert Absatz und Lagerbedarf",tier:"min",pd:"Nein",why:"Planungswerkzeug."},
+ {name:"Spam- und Phishing-Filter",vendor:"",purpose:"Filtert schädliche E-Mails",tier:"min",pd:"Ja",why:"Sicherheitsfilter."},
+ {name:"Emotionsanalyse von Beschäftigten",vendor:"",purpose:"Leitet Emotionen von Beschäftigten ab, z. B. im Callcenter",tier:"prohib",pd:"Ja",why:"Emotionserkennung am Arbeitsplatz ist verboten, außer aus medizinischen oder Sicherheitsgründen (Art. 5 Abs. 1 Buchst. f)."},
+ {name:"KI in einem Medizinprodukt",vendor:"",purpose:"Diagnose- oder Therapiesoftware, MDR Klasse IIa oder höher",tier:"high1",pd:"Ja",why:"Produkt mit Benannter Stelle nach Rechtsvorschriften in Anhang I. Nutzen Sie den MedTech AI Act Navigator."},
+ {name:"Eigener KI-Agent / Copilot-Studio-Bot",vendor:"Eigenentwicklung",purpose:"Automatisiert einen bestimmten internen Ablauf",tier:"na",pd:"Unklar",why:"Hängt vom Ablauf ab: Risikostufen-Assistent verwenden."}];
+const MEASURE_PRESETS=[
+ ["KI-Nutzungsrichtlinie veröffentlicht","Alle Beschäftigten"],
+ ["Pflicht-E-Learning: Grundlagen und Risiken von KI","Alle Beschäftigten"],
+ ["Leitfaden für generative KI (Prompts, Daten, Ergebnisprüfung)","Alle Beschäftigten"],
+ ["Rollenspezifischer Workshop für Nutzer eines Systems","Regelmäßige Nutzer"],
+ ["Schulung für die menschliche Aufsicht über ein Hochrisiko-System","Menschliche Aufsicht"],
+ ["KI-Modul im Onboarding neuer Beschäftigter","Alle Beschäftigten"],
+ ["Hilfekanal und Sprechstunde für KI-Fragen","Alle Beschäftigten"],
+ ["Briefing der Führungskräfte zu Pflichten aus der KI-Verordnung","Führungskräfte"]];
+const GROUP_PRESETS=[
+ {name:"Alle Beschäftigten",group:"Alle Beschäftigten",dept:"Unternehmensweit"},
+ {name:"Führungskräfte",group:"Führungskräfte",dept:"Unternehmensweit"},
+ {name:"Entwicklung und Data-Team",group:"Entwicklung / Daten",dept:"IT"},
+ {name:"Personalabteilung",group:"Menschliche Aufsicht",dept:"Personal"}];
 const SAMPLE={org:"Beispiel GmbH",
  systems:[
   {name:"Microsoft 365 Copilot",vendor:"Microsoft",purpose:"Entwürfe, Zusammenfassungen und Suche in internen Dokumenten",dept:"Unternehmensweit",owner:"IT – J. Weber",role:"Betreiber",tier:"min",pd:"Ja",status:"Im Einsatz",review:"2026-09-15"},
@@ -330,8 +386,37 @@ const DEF={
  measures:{label:"Maßnahme",cols:[["date","Datum","date"],["measure","Maßnahme","w"],["audience","Zielgruppe",""],["evidence","Nachweis / Ablageort","w"]],
    blank:{date:today(),measure:"",audience:"Alle Beschäftigten",evidence:""}}
 };
+
+let WIZ=false,PASTE=false;
+const WQ={
+ prohib:["Social Scoring von Personen","Manipulative oder täuschende Techniken, die Verhalten verzerren","Emotionserkennung am Arbeitsplatz oder in der Bildung","Ungezieltes Auslesen von Gesichtsbildern","Biometrische Kategorisierung nach sensiblen Merkmalen (z. B. Religion, Orientierung)"],
+ high1:["Es ist selbst ein Produkt mit Benannter Stelle (z. B. Medizinprodukt ab Klasse IIa, Maschine, Aufzug, Spielzeug) oder ein Sicherheitsbauteil davon"],
+ high3:["Einstellung, Beförderung, Kündigung oder Überwachung von Beschäftigten","Zugang zu oder Bewertung in Aus- und Weiterbildung","Kreditwürdigkeit oder Tarifierung von Lebens-/Krankenversicherungen für Personen","Zugang zu öffentlichen Leistungen oder wesentlichen Diensten","Sicherheitsbauteil kritischer Infrastruktur (Energie, Wasser, Verkehr, digital)","Biometrische Fernidentifizierung oder Emotionserkennung bei Kunden"],
+ trans:["Es kommuniziert direkt mit Menschen (Chatbot, Sprachassistent)","Es erzeugt Text, Bilder, Audio oder Video, die andere sehen","Es erkennt Emotionen oder kategorisiert Personen biometrisch"]};
+function wizard(){
+  const sys=D.systems.map((x,i)=>`<option value="${i}">${esc(x.name||"(ohne Namen)")}</option>`).join("");
+  const grp=(k,t)=>`<fieldset><legend>${t}</legend>${WQ[k].map((q,i)=>`<label><input type="checkbox" data-wq="${k}"> ${esc(q)}</label>`).join("")}</fieldset>`;
+  return `<div class="wizhead"><b>Risikostufen-Assistent</b><span class="s">Kreuzen Sie an, was auf Ihre Nutzung des Systems zutrifft. Das Ergebnis ist ein zu prüfender Vorschlag, keine Rechtsberatung.</span></div>
+   <label class="wsys">System <select id="wizsys">${sys}</select></label>
+   ${grp("prohib","1. Betrifft es eine dieser Praktiken?")}${grp("high1","2. Ist es Teil eines regulierten Produkts?")}${grp("high3","3. Wird es für Entscheidungen in einem dieser Bereiche eingesetzt?")}${grp("trans","4. Interagiert es mit Menschen oder erzeugt es Inhalte?")}
+   <div class="wizres" id="wizres"></div><button class="primary" data-wiz-apply>Vorgeschlagene Stufe übernehmen</button>`;
+}
+function wizResult(){
+  const on=k=>[...document.querySelectorAll(`[data-wq="${k}"]`)].some(i=>i.checked);
+  const t=on("prohib")?"prohib":on("high1")?"high1":on("high3")?"high3":on("trans")?"trans":"min";
+  const why={prohib:"Verbotene Praxis nach Art. 5. Nutzung einstellen und rechtlich beraten lassen.",high1:"Hochrisiko über Anhang I: Pflichten ab 2. Aug. 2028, bewertet mit der Benannten Stelle des Produkts.",high3:"Hochrisiko-Verwendung nach Anhang III: Pflichten ab 2. Dez. 2027 (Ausnahme nach Art. 6 Abs. 3 möglich, wenn kein erhebliches Risiko).",trans:"Es gelten Transparenzpflichten nach Art. 50.",min:"Minimales Risiko: Es gilt nur die KI-Kompetenz (Art. 4)."}[t];
+  const box=$("#wizres"); if(box){box.innerHTML=`Vorgeschlagene Stufe: <b style="color:var(${TIER[t][2]})">${TIER[t][1]}</b>. ${why}`;box.dataset.t=t;}
+  return t;
+}
+function addFromCatalog(c){D.systems.push({name:c.name,vendor:c.vendor,purpose:c.purpose,dept:"",owner:"",role:"Betreiber",tier:c.tier,pd:c.pd,status:"Im Einsatz",review:""});save();render();toast(`${esc(c.name)} hinzugefügt. Vorgeschlagene Stufe: ${TIER[c.tier][1]}. ${esc(c.why)}`,6000);}
 function editor(kind){
   const d=DEF[kind]; let h="";
+  if(kind==="systems")h+=`<div class="helpers"><div class="hrow"><label for="catq"><b>Gängiges KI-Werkzeug hinzufügen</b></label><input id="catq" list="catlist" placeholder="Tippen Sie, z. B. Copilot, DeepL, Chatbot …" autocomplete="off"><datalist id="catlist">${CATALOG.map(c=>`<option value="${esc(c.name)}">`).join("")}</datalist><button class="primary" data-cat-add>Hinzufügen</button><button data-wiz-toggle>Risikostufen-Assistent</button><button data-paste-toggle>Aus Excel einfügen</button></div>
+   <div class="chips">${CATALOG.slice(0,10).map((c,i)=>`<button data-cat="${i}">+ ${esc(c.name)}</button>`).join("")}</div>
+   <div class="wiz" id="wiz" ${WIZ?"":"hidden"}>${wizard()}</div>
+   <div class="paste" id="paste" ${PASTE?"":"hidden"}><p class="s">Zeilen in Excel kopieren und hier einfügen. Spalten in dieser Reihenfolge: <b>System, Anbieter, Zweck, Abteilung, Verantwortlich</b>. Weitere Spalten werden ignoriert, eine Kopfzeile automatisch übersprungen.</p><textarea id="pastebox" rows="5" placeholder="Microsoft 365 Copilot&#9;Microsoft&#9;Entwürfe von Dokumenten&#9;Unternehmensweit&#9;IT"></textarea><button class="primary" data-paste-go>Zeilen importieren</button></div></div>`;
+  if(kind==="people")h+=`<div class="helpers"><div class="hrow"><b>Schnellstart</b><button data-groups>Typische Gruppen hinzufügen</button><span class="s">Alle Beschäftigten, Führungskräfte, Entwicklung, Personalabteilung (Aufsicht über HR-Systeme).</span></div></div>`;
+  if(kind==="measures")h+=`<div class="helpers"><div class="hrow"><b>Typische Maßnahme hinzufügen</b></div><div class="chips">${MEASURE_PRESETS.map((m,i)=>`<button data-measure="${i}">+ ${esc(m[0])}</button>`).join("")}</div></div>`;
   if(kind==="systems")h+=`<details class="guide"><summary>So wählen Sie die Risikostufe</summary><dl>
    <dt>Verboten (Art. 5)</dt><dd>Social Scoring, manipulative Techniken, Emotionserkennung am Arbeitsplatz oder in der Bildung (außer aus medizinischen oder Sicherheitsgründen), ungezieltes Auslesen von Gesichtsbildern und ähnliche Praktiken. Nutzung einstellen.</dd>
    <dt>Hochrisiko · Anhang III</dt><dd>Personalauswahl und Personalentscheidungen, Kreditwürdigkeitsprüfung, Bildung und Prüfungsbewertung, Zugang zu wesentlichen öffentlichen Leistungen, kritische Infrastruktur, Biometrie. Pflichten ab 2. Dez. 2027.</dd>
@@ -373,8 +458,17 @@ function render(){renderTabs();$("#org").value=D.org||"";const v=$("#view");
   v.querySelectorAll("textarea").forEach(autosize);}
 function autosize(t){t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px";}
 $("#view").addEventListener("input",e=>{const el=e.target,tr=el.closest("tr[data-i]");if(!tr||!el.dataset.f)return;D[TAB][+tr.dataset.i][el.dataset.f]=el.value;if(el.tagName==="TEXTAREA")autosize(el);save();});
-$("#view").addEventListener("change",e=>{const f=e.target.dataset.f;if(f==="tier"||f==="last"){const y=scrollY;render();scrollTo(0,y);}});
+$("#view").addEventListener("change",e=>{if(e.target.dataset.wq!==undefined){wizResult();return;}const f=e.target.dataset.f;if(f==="tier"||f==="last"){const y=scrollY;render();scrollTo(0,y);}});
 $("#view").addEventListener("click",e=>{
+  const t=e.target;
+  if(t.closest("[data-cat]")){addFromCatalog(CATALOG[+t.closest("[data-cat]").dataset.cat]);return;}
+  if(t.closest("[data-cat-add]")){const q=($("#catq").value||"").trim().toLowerCase();const c=CATALOG.find(x=>x.name.toLowerCase()===q)||CATALOG.find(x=>x.name.toLowerCase().includes(q)&&q);if(c)addFromCatalog(c);else if(q){D.systems.push({...structuredClone(DEF.systems.blank),name:$("#catq").value.trim()});save();render();toast("Hinzugefügt. Bewerten Sie es mit dem Risikostufen-Assistenten.");}return;}
+  if(t.closest("[data-wiz-toggle]")){WIZ=!WIZ;PASTE=false;render();if(WIZ)wizResult();return;}
+  if(t.closest("[data-paste-toggle]")){PASTE=!PASTE;WIZ=false;render();return;}
+  if(t.closest("[data-wiz-apply]")){const i=+$("#wizsys").value;const tier=wizResult();if(D.systems[i]){D.systems[i].tier=tier;D.systems[i].review=today();save();toast(`${esc(D.systems[i].name)}: ${TIER[tier][1]}`);WIZ=false;render();}return;}
+  if(t.closest("[data-paste-go]")){const rows=($("#pastebox").value||"").split(/\r?\n/).map(l=>l.split("\t")).filter(r=>r.some(c=>c.trim()));let n=0;rows.forEach((r,ri)=>{if(ri===0&&/^(system|name|tool|werkzeug|ki-system)$/i.test((r[0]||"").trim()))return;D.systems.push({...structuredClone(DEF.systems.blank),name:(r[0]||"").trim(),vendor:(r[1]||"").trim(),purpose:(r[2]||"").trim(),dept:(r[3]||"").trim(),owner:(r[4]||"").trim()});n++;});save();PASTE=false;render();toast(`${n} Zeilen importiert.`);return;}
+  if(t.closest("[data-groups]")){GROUP_PRESETS.forEach(g=>{if(!D.people.some(p=>p.name===g.name))D.people.push({...g,systems:"",last:"",topics:""});});save();render();return;}
+  if(t.closest("[data-measure]")){const m=MEASURE_PRESETS[+t.closest("[data-measure]").dataset.measure];D.measures.push({date:today(),measure:m[0],audience:m[1],evidence:""});save();render();toast("Maßnahme mit heutigem Datum hinzugefügt. Ablageort des Nachweises ergänzen.");return;}
   const a=e.target.closest("[data-add]");if(a){const k=a.dataset.add;D[k].push(structuredClone(DEF[k].blank));save();render();[...document.querySelectorAll("tr[data-i]")].pop()?.querySelector("textarea,input")?.focus();return;}
   const d=e.target.closest("[data-del]");if(d){const i=+d.dataset.del,k=TAB,row=D[k][i];D[k].splice(i,1);save();render();
     undoToast("Zeile gelöscht.",()=>{D[k].splice(i,0,row);save();render();});}

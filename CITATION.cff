@@ -4,6 +4,7 @@ type: software
 title: "AI Register"
 version: 1.0.0
 date-released: 2026-12-04
+doi: 10.5281/zenodo.24845662
 abstract: "Free, open-source browser tool for keeping an organisation's inventory of AI systems and its AI literacy record under the EU AI Act (Article 4). Records purpose, owner, provider or deployer role, risk tier and personal data per system, plus training and literacy measures; flags open points and produces a printable audit report and Excel export. Runs entirely in the browser; English and German."
 authors:
   - family-names: Thotli

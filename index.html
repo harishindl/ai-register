@@ -166,6 +166,21 @@ header.top{padding:18px 0 0}
 .big{color:var(--accent-solid)}
 .id:hover{background:color-mix(in srgb,var(--accent-solid) 14%,transparent);color:var(--accent-solid)}
 @media print{header.hero{display:none!important}}
+
+.helpers{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--accent-solid);border-radius:8px;padding:14px 16px;margin:0 0 16px}
+.hrow{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.hrow input{flex:1 1 260px;font:14px var(--sans);padding:9px 11px;border:1px solid var(--rule-strong);border-radius:5px;background:var(--paper);color:var(--ink)}
+.helpers .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.helpers .chips button{font:500 12.5px var(--sans);padding:6px 10px;border-radius:999px;background:var(--paper)}
+.helpers .chips button:hover{border-color:var(--accent-solid)}
+.wiz,.paste{margin-top:14px;border-top:1px solid var(--rule);padding-top:14px}
+.wizhead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:10px}
+.wiz fieldset{border:0;padding:0;margin:12px 0}
+.wiz legend{font-weight:600;margin-bottom:6px}
+.wiz label{display:block;font-size:14px;margin:4px 0;color:var(--ink)}
+.wiz .wsys select{margin-left:8px;font:inherit;padding:6px 8px;border-radius:5px;border:1px solid var(--rule-strong);background:var(--paper);color:var(--ink)}
+.wizres{margin:12px 0;padding:12px 14px;border-radius:6px;background:var(--hover);font-size:14px}
+.paste textarea{width:100%;font:13px var(--mono);padding:10px;border:1px solid var(--rule-strong);border-radius:5px;background:var(--paper);color:var(--ink);margin:8px 0}
 </style>
 </head>
 <body>
@@ -260,6 +275,44 @@ const TIERS=[
 const TIER=Object.fromEntries(TIERS.map(t=>[t[0],t]));
 const GROUPS=["All staff","Regular users","Power users","Developers / data","Management","Human oversight"];
 
+const CATALOG=[
+ {name:"Microsoft 365 Copilot",vendor:"Microsoft",purpose:"Drafting, summarising and searching documents, e-mail and chats",tier:"min",pd:"Yes",why:"General assistant for internal work: minimal risk unless used for an Annex III purpose."},
+ {name:"ChatGPT Enterprise / Team",vendor:"OpenAI",purpose:"General assistant for drafting, analysis and coding",tier:"min",pd:"Yes",why:"General assistant for internal work."},
+ {name:"Gemini for Google Workspace",vendor:"Google",purpose:"Drafting and summarising in Gmail, Docs and Meet",tier:"min",pd:"Yes",why:"General assistant for internal work."},
+ {name:"Claude for Work",vendor:"Anthropic",purpose:"General assistant for drafting, analysis and coding",tier:"min",pd:"Yes",why:"General assistant for internal work."},
+ {name:"GitHub Copilot",vendor:"GitHub / Microsoft",purpose:"Code completion and code review for developers",tier:"min",pd:"Unclear",why:"Developer tool, no decisions about people."},
+ {name:"DeepL",vendor:"DeepL",purpose:"Translation of documents and texts",tier:"min",pd:"Yes",why:"Translation tool."},
+ {name:"Grammarly",vendor:"Grammarly",purpose:"Spelling, grammar and style suggestions",tier:"min",pd:"Yes",why:"Writing assistant."},
+ {name:"Teams Premium meeting recap",vendor:"Microsoft",purpose:"Transcribes and summarises Teams meetings",tier:"min",pd:"Yes",why:"Transcription and summaries. Inform participants; no emotion recognition."},
+ {name:"Zoom AI Companion",vendor:"Zoom",purpose:"Meeting summaries and smart recordings",tier:"min",pd:"Yes",why:"Transcription and summaries."},
+ {name:"Website chatbot",vendor:"",purpose:"Answers customer questions on the website",tier:"trans",pd:"Yes",why:"Talks directly to people: they must be told they are dealing with AI (Art. 50(1))."},
+ {name:"AI image generation",vendor:"e.g. Midjourney, DALL·E, Adobe Firefly",purpose:"Images for marketing and presentations",tier:"trans",pd:"No",why:"Generated images; deepfakes must be disclosed (Art. 50(4))."},
+ {name:"AI text generation for publications",vendor:"",purpose:"Drafts texts published to inform the public",tier:"trans",pd:"No",why:"Published AI text on matters of public interest must be disclosed unless humanly reviewed (Art. 50(4))."},
+ {name:"Applicant screening / CV ranking",vendor:"HR software vendor",purpose:"Filters or ranks job applications",tier:"high3",pd:"Yes",why:"Recruitment and selection is listed in Annex III, point 4."},
+ {name:"Employee performance analytics",vendor:"",purpose:"Monitors or evaluates performance and behaviour of employees",tier:"high3",pd:"Yes",why:"Decisions on promotion, termination or monitoring of workers: Annex III, point 4."},
+ {name:"Credit scoring",vendor:"",purpose:"Assesses creditworthiness of private customers",tier:"high3",pd:"Yes",why:"Creditworthiness of natural persons: Annex III, point 5(b)."},
+ {name:"Fraud detection",vendor:"",purpose:"Detects fraudulent transactions",tier:"min",pd:"Yes",why:"Fraud detection is explicitly excluded from the credit-scoring use in Annex III."},
+ {name:"Predictive maintenance",vendor:"",purpose:"Predicts machine failures from sensor data",tier:"min",pd:"No",why:"No decisions about people; check Annex I if it is a safety component of a machine."},
+ {name:"Visual quality inspection",vendor:"",purpose:"Detects defects on the production line",tier:"min",pd:"No",why:"Quality control without a safety function."},
+ {name:"Demand forecasting",vendor:"",purpose:"Forecasts sales and inventory demand",tier:"min",pd:"No",why:"Planning tool."},
+ {name:"Spam and phishing filter",vendor:"",purpose:"Filters malicious e-mail",tier:"min",pd:"Yes",why:"Security filter."},
+ {name:"Emotion analysis of employees",vendor:"",purpose:"Infers emotions of staff, e.g. in call centres",tier:"prohib",pd:"Yes",why:"Emotion recognition at the workplace is prohibited unless for medical or safety reasons (Art. 5(1)(f))."},
+ {name:"AI in a medical device",vendor:"",purpose:"Diagnostic or therapeutic software, MDR class IIa or higher",tier:"high1",pd:"Yes",why:"Product needing a notified body under Annex I legislation. Use the MedTech AI Act Navigator."},
+ {name:"In-house AI agent / Copilot Studio bot",vendor:"Built in-house",purpose:"Automates a specific internal workflow",tier:"na",pd:"Unclear",why:"Depends on the workflow: run the tier wizard."}];
+const MEASURE_PRESETS=[
+ ["AI use policy published","All staff"],
+ ["Mandatory e-learning: basics of AI and its risks","All staff"],
+ ["Guideline for using generative AI (prompts, data, checking outputs)","All staff"],
+ ["Role-specific workshop for users of a system","Regular users"],
+ ["Training for human oversight of a high-risk system","Human oversight"],
+ ["AI module in onboarding for new employees","All staff"],
+ ["Help channel and office hours for AI questions","All staff"],
+ ["Management briefing on AI Act obligations","Management"]];
+const GROUP_PRESETS=[
+ {name:"All employees",group:"All staff",dept:"Company-wide"},
+ {name:"Managers",group:"Management",dept:"Company-wide"},
+ {name:"Developers and data team",group:"Developers / data",dept:"IT"},
+ {name:"HR team",group:"Human oversight",dept:"HR"}];
 const SAMPLE={org:"Example GmbH",
  systems:[
   {name:"Microsoft 365 Copilot",vendor:"Microsoft",purpose:"Drafting, summarising and searching internal documents",dept:"Company-wide",owner:"IT – J. Weber",role:"Deployer",tier:"min",pd:"Yes",status:"In use",review:"2026-09-15"},
@@ -329,8 +382,37 @@ const DEF={
  measures:{label:"measure",cols:[["date","Date","date"],["measure","Measure","w"],["audience","Audience",""],["evidence","Evidence / where stored","w"]],
    blank:{date:today(),measure:"",audience:"All staff",evidence:""}}
 };
+
+let WIZ=false,PASTE=false;
+const WQ={
+ prohib:["Social scoring of people","Manipulative or deceptive techniques that distort behaviour","Emotion recognition at the workplace or in education","Untargeted scraping of facial images","Biometric categorisation by sensitive traits (e.g. religion, orientation)"],
+ high1:["It is, or is a safety component of, a product that needs a notified body (e.g. medical device class IIa+, machinery, lifts, toys)"],
+ high3:["Recruitment, promotion, termination or monitoring of employees","Access to or grading in education and training","Creditworthiness or life/health insurance pricing of individuals","Access to public benefits or essential services","Safety component of critical infrastructure (energy, water, traffic, digital)","Remote biometric identification or emotion recognition of customers"],
+ trans:["It talks directly to people (chatbot, voice assistant)","It generates text, images, audio or video that others see","It recognises emotions or categorises people biometrically"]};
+function wizard(){
+  const sys=D.systems.map((x,i)=>`<option value="${i}">${esc(x.name||"(unnamed)")}</option>`).join("");
+  const grp=(k,t)=>`<fieldset><legend>${t}</legend>${WQ[k].map((q,i)=>`<label><input type="checkbox" data-wq="${k}"> ${esc(q)}</label>`).join("")}</fieldset>`;
+  return `<div class="wizhead"><b>Tier wizard</b><span class="s">Tick what applies to how you use the system. The result is a suggestion to check, not legal advice.</span></div>
+   <label class="wsys">System <select id="wizsys">${sys}</select></label>
+   ${grp("prohib","1. Does it involve any of these practices?")}${grp("high1","2. Is it part of a regulated product?")}${grp("high3","3. Is it used for decisions in one of these areas?")}${grp("trans","4. Does it interact with people or create content?")}
+   <div class="wizres" id="wizres"></div><button class="primary" data-wiz-apply>Apply suggested tier</button>`;
+}
+function wizResult(){
+  const on=k=>[...document.querySelectorAll(`[data-wq="${k}"]`)].some(i=>i.checked);
+  const t=on("prohib")?"prohib":on("high1")?"high1":on("high3")?"high3":on("trans")?"trans":"min";
+  const why={prohib:"A prohibited practice under Art. 5. Stop use and get legal advice.",high1:"High-risk via Annex I: obligations from 2 Aug 2028, assessed with the product's notified body.",high3:"High-risk use listed in Annex III: obligations from 2 Dec 2027 (Art. 6(3) exceptions possible if no significant risk).",trans:"Transparency duties under Art. 50 apply.",min:"Minimal risk: only AI literacy (Art. 4) applies."}[t];
+  const box=$("#wizres"); if(box){box.innerHTML=`Suggested tier: <b style="color:var(${TIER[t][2]})">${TIER[t][1]}</b>. ${why}`;box.dataset.t=t;}
+  return t;
+}
+function addFromCatalog(c){D.systems.push({name:c.name,vendor:c.vendor,purpose:c.purpose,dept:"",owner:"",role:"Deployer",tier:c.tier,pd:c.pd,status:"In use",review:""});save();render();toast(`Added ${esc(c.name)}. Suggested tier: ${TIER[c.tier][1]}. ${esc(c.why)}`,6000);}
 function editor(kind){
   const d=DEF[kind]; let h="";
+  if(kind==="systems")h+=`<div class="helpers"><div class="hrow"><label for="catq"><b>Add a common AI tool</b></label><input id="catq" list="catlist" placeholder="Start typing, e.g. Copilot, DeepL, chatbot…" autocomplete="off"><datalist id="catlist">${CATALOG.map(c=>`<option value="${esc(c.name)}">`).join("")}</datalist><button class="primary" data-cat-add>Add</button><button data-wiz-toggle>Tier wizard</button><button data-paste-toggle>Paste from Excel</button></div>
+   <div class="chips">${CATALOG.slice(0,10).map((c,i)=>`<button data-cat="${i}">+ ${esc(c.name)}</button>`).join("")}</div>
+   <div class="wiz" id="wiz" ${WIZ?"":"hidden"}>${wizard()}</div>
+   <div class="paste" id="paste" ${PASTE?"":"hidden"}><p class="s">Copy rows from Excel and paste them here. Columns in this order: <b>System, Vendor, Purpose, Department, Owner</b>. Further columns are ignored. A header row is skipped automatically.</p><textarea id="pastebox" rows="5" placeholder="Microsoft 365 Copilot&#9;Microsoft&#9;Drafting documents&#9;Company-wide&#9;IT"></textarea><button class="primary" data-paste-go>Import rows</button></div></div>`;
+  if(kind==="people")h+=`<div class="helpers"><div class="hrow"><b>Quick start</b><button data-groups>Add typical groups</button><span class="s">All employees, managers, developers, HR (for oversight of HR systems).</span></div></div>`;
+  if(kind==="measures")h+=`<div class="helpers"><div class="hrow"><b>Add a typical measure</b></div><div class="chips">${MEASURE_PRESETS.map((m,i)=>`<button data-measure="${i}">+ ${esc(m[0])}</button>`).join("")}</div></div>`;
   if(kind==="systems")h+=`<details class="guide"><summary>How to pick the AI Act tier</summary><dl>
    <dt>Prohibited (Art. 5)</dt><dd>Social scoring, manipulative techniques, emotion recognition at work or in education (except medical or safety reasons), untargeted facial-image scraping and similar practices. Stop use.</dd>
    <dt>High-risk · Annex III</dt><dd>Recruitment and HR decisions, credit scoring, education and exam assessment, access to essential public services, critical infrastructure, biometrics. Obligations apply from 2 Dec 2027.</dd>
@@ -372,8 +454,17 @@ function render(){renderTabs();$("#org").value=D.org||"";const v=$("#view");
   v.querySelectorAll("textarea").forEach(autosize);}
 function autosize(t){t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px";}
 $("#view").addEventListener("input",e=>{const el=e.target,tr=el.closest("tr[data-i]");if(!tr||!el.dataset.f)return;D[TAB][+tr.dataset.i][el.dataset.f]=el.value;if(el.tagName==="TEXTAREA")autosize(el);save();});
-$("#view").addEventListener("change",e=>{const f=e.target.dataset.f;if(f==="tier"||f==="last"){const y=scrollY;render();scrollTo(0,y);}});
+$("#view").addEventListener("change",e=>{if(e.target.dataset.wq!==undefined){wizResult();return;}const f=e.target.dataset.f;if(f==="tier"||f==="last"){const y=scrollY;render();scrollTo(0,y);}});
 $("#view").addEventListener("click",e=>{
+  const t=e.target;
+  if(t.closest("[data-cat]")){addFromCatalog(CATALOG[+t.closest("[data-cat]").dataset.cat]);return;}
+  if(t.closest("[data-cat-add]")){const q=($("#catq").value||"").trim().toLowerCase();const c=CATALOG.find(x=>x.name.toLowerCase()===q)||CATALOG.find(x=>x.name.toLowerCase().includes(q)&&q);if(c)addFromCatalog(c);else if(q){D.systems.push({...structuredClone(DEF.systems.blank),name:$("#catq").value.trim()});save();render();toast("Added. Use the tier wizard to assess it.");}return;}
+  if(t.closest("[data-wiz-toggle]")){WIZ=!WIZ;PASTE=false;render();if(WIZ)wizResult();return;}
+  if(t.closest("[data-paste-toggle]")){PASTE=!PASTE;WIZ=false;render();return;}
+  if(t.closest("[data-wiz-apply]")){const i=+$("#wizsys").value;const tier=wizResult();if(D.systems[i]){D.systems[i].tier=tier;D.systems[i].review=today();save();toast(`${esc(D.systems[i].name)}: ${TIER[tier][1]}`);WIZ=false;render();}return;}
+  if(t.closest("[data-paste-go]")){const rows=($("#pastebox").value||"").split(/\r?\n/).map(l=>l.split("\t")).filter(r=>r.some(c=>c.trim()));let n=0;rows.forEach((r,ri)=>{if(ri===0&&/^(system|name|tool|ki-system)$/i.test((r[0]||"").trim()))return;D.systems.push({...structuredClone(DEF.systems.blank),name:(r[0]||"").trim(),vendor:(r[1]||"").trim(),purpose:(r[2]||"").trim(),dept:(r[3]||"").trim(),owner:(r[4]||"").trim()});n++;});save();PASTE=false;render();toast(`${n} rows imported.`);return;}
+  if(t.closest("[data-groups]")){GROUP_PRESETS.forEach(g=>{if(!D.people.some(p=>p.name===g.name))D.people.push({...g,systems:"",last:"",topics:""});});save();render();return;}
+  if(t.closest("[data-measure]")){const m=MEASURE_PRESETS[+t.closest("[data-measure]").dataset.measure];D.measures.push({date:today(),measure:m[0],audience:m[1],evidence:""});save();render();toast("Measure added with today's date. Add where the evidence is kept.");return;}
   const a=e.target.closest("[data-add]");if(a){const k=a.dataset.add;D[k].push(structuredClone(DEF[k].blank));save();render();[...document.querySelectorAll("tr[data-i]")].pop()?.querySelector("textarea,input")?.focus();return;}
   const d=e.target.closest("[data-del]");if(d){const i=+d.dataset.del,k=TAB,row=D[k][i];D[k].splice(i,1);save();render();
     undoToast("Row deleted.",()=>{D[k].splice(i,0,row);save();render();});}

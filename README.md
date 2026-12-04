@@ -8,6 +8,9 @@ Most organisations now have AI in many places: an office assistant, a chatbot on
 
 ## Features
 
+- **Catalogue of 23 common AI tools** (Microsoft 365 Copilot, ChatGPT, DeepL, chatbots, CV screening, credit scoring and more) with a suggested risk tier and the reason, added with one click.
+- **Tier wizard**: tick how the system is used and get a suggested AI Act tier with the reason.
+- **Quick start** buttons for typical training groups and literacy measures, and **paste from Excel** to import an existing list.
 - **AI systems**: purpose, vendor, department, owner, provider or deployer role, AI Act risk tier, personal data, status, last review. A short guide explains the tiers.
 - **People and training**: by group or by person, which systems they use, when they were last trained and on what. Training older than 12 months is flagged.
 - **Literacy measures**: policies, e-learnings, workshops, help channels, with a pointer to the evidence.

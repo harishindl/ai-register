@@ -1,5 +1,7 @@
 # AI Register
 
+[![Release](https://img.shields.io/github/v/release/harishindl/ai-register)](https://github.com/harishindl/ai-register/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 **Live tool: https://harishindl.github.io/ai-register/** · **Deutsch: https://harishindl.github.io/ai-register/de/**
 
 A register of the AI systems an organisation builds or uses, and a record of what it does to support AI literacy, as Article 4 of the EU AI Act requires.
@@ -28,6 +30,12 @@ Since 2 February 2025, providers and deployers of AI systems must take measures 
 Runs entirely in the browser and stores data in local storage on your device. Nothing is uploaded.
 
 Not legal advice.
+
+## Method, sources and citation
+
+- **[METHOD.md](METHOD.md)** lists every rule the tool applies and the article or guidance it comes from, with the date the legal status was last checked.
+- **[CHANGELOG.md](CHANGELOG.md)** records what changed in each release.
+- To cite this tool, use the **"Cite this repository"** button on GitHub (from [CITATION.cff](CITATION.cff)).
 
 ## Author
 

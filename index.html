@@ -3,15 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Register — inventory and AI literacy records for the EU AI Act</title>
-<meta name="description" content="Free browser-only register of the AI systems your organisation uses, their risk tier under the EU AI Act, and the AI literacy measures you have taken under Article 4. Export to CSV, JSON or a printable audit report.">
-<meta property="og:title" content="AI Register — your AI inventory and Article 4 literacy record">
-<meta property="og:description" content="List every AI tool in use, its EU AI Act risk tier and owner, and document AI literacy training. Free, open source, runs in your browser.">
+<title>AI Inventory and AI Literacy Register for the EU AI Act (Article 4) – Free Tool | AI Register</title>
+<meta name="description" content="Free AI inventory template and Article 4 AI literacy record: list every AI system, its EU AI Act risk tier and owner, document training measures and print an audit report. Runs in your browser.">
+<link rel="canonical" href="https://harishindl.github.io/ai-register/">
+<meta name="author" content="Harish Thotli">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#c2410c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2064%2064%27%3E%3Crect%20width=%2764%27%20height=%2764%27%20rx=%2712%27%20fill=%27%23c2410c%27/%3E%3Ctext%20x=%2732%27%20y=%2744%27%20font-family=%27Georgia,serif%27%20font-size=%2738%27%20font-weight=%27700%27%20fill=%27white%27%20text-anchor=%27middle%27%3ER%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Harish Thotli – open-source tools">
+<meta property="og:title" content="AI Register">
+<meta property="og:description" content="List every AI tool in use, its EU AI Act risk tier and owner, and document Article 4 AI literacy measures. Free, runs in your browser.">
+<meta property="og:url" content="https://harishindl.github.io/ai-register/">
+<meta property="og:image" content="https://harishindl.github.io/ai-register/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI Register">
+<meta name="twitter:description" content="List every AI tool in use, its EU AI Act risk tier and owner, and document Article 4 AI literacy measures. Free, runs in your browser.">
+<meta name="twitter:image" content="https://harishindl.github.io/ai-register/og.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "AI Register", "url": "https://harishindl.github.io/ai-register/", "description": "Free AI inventory template and Article 4 AI literacy record: list every AI system, its EU AI Act risk tier and owner, document training measures and print an audit report. Runs in your browser.", "applicationCategory": "BusinessApplication", "operatingSystem": "Any (web browser)", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "license": "https://opensource.org/licenses/MIT", "codeRepository": "https://github.com/harishindl/ai-register", "author": {"@type": "Person", "name": "Harish Thotli", "url": "https://harishindl.github.io/", "sameAs": ["https://github.com/harishindl", "https://www.linkedin.com/in/harishthotli"]}, "image": "https://harishindl.github.io/ai-register/og.png", "dateModified": "2026-12-04"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does Article 4 of the EU AI Act require?", "acceptedAnswer": {"@type": "Answer", "text": "Providers and deployers of AI systems must take measures to support the AI literacy of their staff and of other people who operate or use AI systems on their behalf, taking into account their knowledge, experience, training and the context of use. The duty has applied since 2 February 2025. Regulation (EU) 2026/1744 rewrote the article and clarified that it does not require guaranteeing a specific level of AI literacy for each individual."}}, {"@type": "Question", "name": "Do we have to keep an AI inventory?", "acceptedAnswer": {"@type": "Answer", "text": "The AI Act does not prescribe a single inventory for every organisation, but you cannot show sensible literacy measures, assign risk tiers or meet deployer obligations for high-risk systems without knowing which AI systems you use. An inventory is also what auditors, works councils, data protection officers and customers ask for first."}}, {"@type": "Question", "name": "Which AI Act risk tier does a tool like Copilot or ChatGPT fall into?", "acceptedAnswer": {"@type": "Answer", "text": "Used for drafting and summarising internal documents, general-purpose assistants are usually minimal risk for the deploying company, so only AI literacy applies. The same tool can become high-risk when it is used for a high-risk purpose listed in Annex III, for example ranking job applicants, so the tier belongs to the use case, not the product."}}, {"@type": "Question", "name": "What counts as an AI literacy measure?", "acceptedAnswer": {"@type": "Answer", "text": "Anything that builds the knowledge people need for the AI they actually use: an AI use policy, e-learning, role-specific workshops, guidelines, help channels or office hours. Record the date, the audience and where the evidence is kept."}}, {"@type": "Question", "name": "How often should AI training be repeated?", "acceptedAnswer": {"@type": "Answer", "text": "The AI Act sets no fixed interval. The register flags training older than 12 months as a practical default, and you should also refresh it when a new AI system or a major change is introduced."}}, {"@type": "Question", "name": "Where is the data stored?", "acceptedAnswer": {"@type": "Answer", "text": "Only in your browser's local storage on your device. Export JSON to back it up or to share the register with colleagues."}}]}]}</script>
 <style>
 :root{
   --paper:#f6f5f0; --card:#fff; --ink:#17171b; --muted:#5e5e68; --faint:#8a8a93;
   --rule:#dad7cd; --rule-strong:#bdb9ad; --hover:#efede6;
-  --accent:#8c3a1a; --accent-soft:#f3e5dc;
+  --accent:#c2410c; --accent-soft:#fbe7dc;
   --t-prohib:#7a1010; --t-high:#a3261f; --t-trans:#8a6d1c; --t-min:#1d6b3a; --t-na:#8a8a93;
   --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Charter,Georgia,serif;
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -108,11 +124,49 @@ footer{border-top:1px solid var(--rule);padding:26px 0 46px;color:var(--muted);f
   .report{border:0;padding:0;max-width:none}
   main{padding:0}
 }
+
+.faq-sec{border-top:1px solid var(--rule);padding:40px 0 10px}
+.faq-sec h2{font:600 28px/1.15 var(--serif);margin:0 0 18px;letter-spacing:-.01em}
+.faq-sec details{border-top:1px solid var(--rule);padding:0}
+.faq-sec details:last-of-type{border-bottom:1px solid var(--rule)}
+.faq-sec summary{cursor:pointer;list-style:none;padding:16px 28px 16px 0;font:600 17px/1.35 var(--serif);position:relative}
+.faq-sec summary::-webkit-details-marker{display:none}
+.faq-sec summary::after{content:"+";position:absolute;right:4px;top:13px;font:400 22px var(--sans);color:var(--muted)}
+.faq-sec details[open] summary::after{content:"–"}
+.faq-sec details p{margin:0 0 18px;color:var(--muted);max-width:76ch}
+.star-cta{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+:root{--hero:#c2410c;--accent-solid:#c2410c}
+@media (prefers-color-scheme:dark){:root{--hero:#a5370a}}
+
+/* ---- vivid hero ---- */
+header.hero{background:var(--hero);color:#fff;position:relative;overflow:hidden;border:0}
+header.hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.24) .8px,transparent 1.3px);background-size:14px 14px;-webkit-mask-image:linear-gradient(100deg,transparent 35%,#000 90%);mask-image:linear-gradient(100deg,transparent 35%,#000 90%);pointer-events:none}
+header.hero::after{content:"";position:absolute;right:-120px;top:-140px;width:420px;height:420px;border-radius:50%;border:1.5px solid rgba(255,255,255,.18);box-shadow:0 0 0 60px rgba(255,255,255,.04),0 0 0 120px rgba(255,255,255,.03);pointer-events:none}
+header.hero .wrap{position:relative;z-index:1}
+header.hero .kicker{color:rgba(255,255,255,.78)}
+header.hero h1{color:#fff}
+header.hero .lede{color:rgba(255,255,255,.88)}
+header.hero .meta{color:rgba(255,255,255,.66)} header.hero .meta b{color:#fff}
+header.hero input{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.4)!important;color:#fff!important}
+header.hero input::placeholder{color:rgba(255,255,255,.6)}
+button.primary{background:var(--accent-solid);border-color:var(--accent-solid);color:#fff}
+button.primary:hover{filter:brightness(1.08);border-color:var(--accent-solid)}
+nav.tabs button[aria-selected=true]{border-bottom:3px solid var(--accent-solid);color:var(--ink)}
+.faq-sec summary::after{color:var(--accent-solid)}
+.faq-sec h2::before,section.out h2::before{content:"";display:block;width:36px;height:4px;background:var(--accent-solid);margin-bottom:14px;border-radius:2px}
+header.hero{padding:44px 0 40px}
+header.top{padding:18px 0 0}
+.stat,.card,.gap{border-top:3px solid var(--accent-solid)}
+.stats .stat{border-top:0}
+.stats{border-top:4px solid var(--accent-solid)}
+.stat .v{color:var(--accent-solid)}
+.big{color:var(--accent-solid)}
+.id:hover{background:color-mix(in srgb,var(--accent-solid) 14%,transparent);color:var(--accent-solid)}
+@media print{header.hero{display:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header class="top">
+<header class="hero"><div class="wrap">
   <div class="kicker">EU AI Act · Article 4 · AI inventory</div>
   <div class="titlerow">
     <div>
@@ -121,6 +175,9 @@ footer{border-top:1px solid var(--rule);padding:26px 0 46px;color:var(--muted);f
     </div>
     <div class="org"><input id="org" aria-label="Organisation name" placeholder="Organisation name"></div>
   </div>
+</div></header>
+<div class="wrap">
+<header class="top">
   <div class="toolbar">
     <button id="exp-json">Export JSON</button>
     <label class="btn" for="imp">Import JSON</label><input type="file" id="imp" accept=".json,application/json" hidden>
@@ -132,9 +189,11 @@ footer{border-top:1px solid var(--rule);padding:26px 0 46px;color:var(--muted);f
   <nav class="tabs" id="tabs"></nav>
 </header>
 <main id="view"></main>
+<section class="faq-sec" id="faq"><h2>Questions</h2><details><summary>What does Article 4 of the EU AI Act require?</summary><p>Providers and deployers of AI systems must take measures to support the AI literacy of their staff and of other people who operate or use AI systems on their behalf, taking into account their knowledge, experience, training and the context of use. The duty has applied since 2 February 2025. Regulation (EU) 2026/1744 rewrote the article and clarified that it does not require guaranteeing a specific level of AI literacy for each individual.</p></details><details><summary>Do we have to keep an AI inventory?</summary><p>The AI Act does not prescribe a single inventory for every organisation, but you cannot show sensible literacy measures, assign risk tiers or meet deployer obligations for high-risk systems without knowing which AI systems you use. An inventory is also what auditors, works councils, data protection officers and customers ask for first.</p></details><details><summary>Which AI Act risk tier does a tool like Copilot or ChatGPT fall into?</summary><p>Used for drafting and summarising internal documents, general-purpose assistants are usually minimal risk for the deploying company, so only AI literacy applies. The same tool can become high-risk when it is used for a high-risk purpose listed in Annex III, for example ranking job applicants, so the tier belongs to the use case, not the product.</p></details><details><summary>What counts as an AI literacy measure?</summary><p>Anything that builds the knowledge people need for the AI they actually use: an AI use policy, e-learning, role-specific workshops, guidelines, help channels or office hours. Record the date, the audience and where the evidence is kept.</p></details><details><summary>How often should AI training be repeated?</summary><p>The AI Act sets no fixed interval. The register flags training older than 12 months as a practical default, and you should also refresh it when a new AI system or a major change is introduced.</p></details><details><summary>Where is the data stored?</summary><p>Only in your browser&#x27;s local storage on your device. Export JSON to back it up or to share the register with colleagues.</p></details></section>
 <footer>
   <p>Data is kept in this browser's local storage only. Export JSON as a backup and to share with colleagues. Since 2 February 2025, providers and deployers of AI systems must take measures to support the AI literacy of their staff (Art. 4, as amended by Regulation (EU) 2026/1744). National market surveillance authorities can enforce it from 2 August 2026. The amended text does not require a guaranteed level of literacy for each individual, so this register records measures, not test scores.</p>
-  <p>Built by <a href="https://www.linkedin.com/in/harishthotli">Harish Thotli</a> · <a href="https://github.com/harishindl/ai-register">Source on GitHub</a> · MIT licence · Not legal advice. For AI in medical devices, see the <a href="https://harishindl.github.io/medtech-ai-act-navigator/">MedTech AI Act Navigator</a>.</p>
+  <p>Built by <a href="https://www.linkedin.com/in/harishthotli">Harish Thotli</a> · <a href="https://github.com/harishindl/ai-register">Source on GitHub</a> · <a class="star-cta" href="https://github.com/harishindl/ai-register">★ Star it on GitHub</a> if it saved you time — it helps others find it. · MIT licence · Not legal advice. For AI in medical devices, see the <a href="https://harishindl.github.io/medtech-ai-act-navigator/">MedTech AI Act Navigator</a>.</p>
+<p class="more-tools">More free tools: <a href="https://harishindl.github.io/medtech-ai-act-navigator/">MedTech AI Act Navigator</a> · <a href="https://harishindl.github.io/trace-matrix/">Trace</a> · <a href="https://harishindl.github.io/ai-use-case-canvas/">AI Use Case Canvas</a> · <a href="https://harishindl.github.io/pm-pocket-kit/">PM Pocket Kit</a> · <a href="https://harishindl.github.io/">All tools</a></p>
 </footer>
 </div>
 <div class="toast" id="toast"></div>
